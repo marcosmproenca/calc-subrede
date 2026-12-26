@@ -1496,6 +1496,14 @@ body {
 }
 
 /* ---- Spotless Print Layout (Checklist PDF) ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media print {
   @page {
     margin: 14mm 14mm;
