@@ -79,16 +79,21 @@
 
   // ---- Tema ----
   const themeToggleBtn = document.getElementById("theme-toggle");
+  const themeToggleLabel = document.getElementById("theme-toggle-label");
 
   function applyTheme(theme) {
     const isDark = theme === "dark";
     if (isDark) {
       document.documentElement.setAttribute("data-theme", "dark");
-      themeToggleBtn.textContent = "Tema claro";
+      if (themeToggleLabel) {
+        themeToggleLabel.textContent = "Tema claro";
+      }
       themeToggleBtn.setAttribute("aria-pressed", "true");
     } else {
       document.documentElement.removeAttribute("data-theme");
-      themeToggleBtn.textContent = "Tema escuro";
+      if (themeToggleLabel) {
+        themeToggleLabel.textContent = "Tema escuro";
+      }
       themeToggleBtn.setAttribute("aria-pressed", "false");
     }
   }
@@ -373,11 +378,13 @@
   const calcError = document.getElementById("calc-error");
   const calcResults = document.getElementById("calc-results");
   const resultCidrHeading = document.getElementById("result-cidr-heading");
+  const kpiGrid = document.getElementById("kpi-grid");
   const summaryGrid = document.getElementById("summary-grid");
   const rfcNote = document.getElementById("rfc-note");
   const binaryView = document.getElementById("binary-view");
   const splitPrefixSelect = document.getElementById("split-prefix-select");
   const subnetMeta = document.getElementById("subnet-meta");
+  const subnetCountBadge = document.getElementById("subnet-count-badge");
   const subnetCapNote = document.getElementById("subnet-cap-note");
   const subnetTableWrap = document.getElementById("subnet-table-wrap");
   const subnetTbody = document.getElementById("subnet-tbody");
@@ -398,18 +405,34 @@
 
   function renderSummary(res) {
     resultCidrHeading.textContent = res.cidr + " (entrada: " + res.inputIp + ")";
+
+    if (kpiGrid) {
+      clearChildren(kpiGrid);
+      const kpis = [
+        { label: "Rede", value: res.network, sub: "Prefixo /" + res.prefix, primary: true },
+        { label: "Broadcast", value: res.broadcast, sub: res.prefix === 32 ? "Host único" : "Limite do bloco", primary: false },
+        { label: "Máscara", value: res.mask, sub: "Curinga " + res.wildcard, primary: false },
+        { label: "Hosts utilizáveis", value: formatIntPt(res.usable), sub: "Total: " + formatIntPt(res.total), primary: true }
+      ];
+
+      kpis.forEach(function (kpi) {
+        const tile = createEl("div", "kpi-tile" + (kpi.primary ? " is-primary" : ""));
+        tile.appendChild(createEl("div", "kpi-label", kpi.label));
+        tile.appendChild(createEl("div", "kpi-value", kpi.value));
+        tile.appendChild(createEl("div", "kpi-sub mono", kpi.sub));
+        kpiGrid.appendChild(tile);
+      });
+    }
+
     clearChildren(summaryGrid);
 
     const items = [
-      { label: "Endereço de rede", value: res.network, mono: true },
-      { label: "Endereço de broadcast", value: res.broadcast, mono: true },
-      { label: "Máscara decimal", value: res.mask, mono: true },
-      { label: "Máscara curinga (wildcard)", value: res.wildcard, mono: true },
       { label: "Primeiro host útil", value: res.firstHost, mono: true },
       { label: "Último host útil", value: res.lastHost, mono: true },
+      { label: "Máscara curinga (wildcard)", value: res.wildcard, mono: true },
       { label: "Total de endereços", value: formatIntPt(res.total), mono: true },
-      { label: "Hosts utilizáveis", value: formatIntPt(res.usable), mono: true },
-      { label: "Prefixo / bits de host", value: "/" + res.prefix + " (" + (32 - res.prefix) + " bits)", mono: true },
+      { label: "Bits de rede / host", value: res.prefix + " / " + (32 - res.prefix) + " bits", mono: true },
+      { label: "Entrada informada", value: res.inputIp + "/" + res.prefix, mono: true },
       { label: "Classe / Escopo", value: res.classLabel + " — " + res.scopeLabel, mono: false, full: true }
     ];
 
@@ -433,6 +456,26 @@
 
   function renderBinary(res) {
     clearChildren(binaryView);
+
+    const headRow = createEl("div", "bin-row bin-head");
+    headRow.appendChild(createEl("div", "bin-label", "Campo"));
+    const headBits = createEl("div", "bin-bits");
+    const headTrack = createEl("div", "octet-track");
+    const octetRanges = ["1–8", "9–16", "17–24", "25–32"];
+    for (let oct = 0; oct < 4; oct++) {
+      if (oct > 0) {
+        headTrack.appendChild(createEl("span", "octet-sep"));
+      }
+      const cell = createEl("div", "octet-head-cell");
+      cell.appendChild(createEl("span", "", "Octeto " + (oct + 1)));
+      cell.appendChild(createEl("span", "", octetRanges[oct]));
+      headTrack.appendChild(cell);
+    }
+    headBits.appendChild(headTrack);
+    headRow.appendChild(headBits);
+    headRow.appendChild(createEl("div", "bin-dec", "Decimal"));
+    binaryView.appendChild(headRow);
+
     const rows = [
       { label: "IP informado", value: res.ipInt, dec: res.inputIp },
       { label: "Máscara", value: res.maskInt, dec: res.mask },
@@ -445,14 +488,27 @@
       rowEl.appendChild(createEl("div", "bin-label", row.label));
 
       const bitsCell = createEl("div", "bin-bits");
+      const track = createEl("div", "octet-track");
       const binStr = intToBinary32(row.value);
-      for (let i = 0; i < 32; i++) {
-        if (i > 0 && i % 8 === 0) {
-          bitsCell.appendChild(createEl("span", "bit-dot", "."));
+
+      for (let oct = 0; oct < 4; oct++) {
+        if (oct > 0) {
+          track.appendChild(createEl("span", "octet-sep"));
         }
-        const bitClass = i < res.prefix ? "bit bit-net" : "bit bit-host";
-        bitsCell.appendChild(createEl("span", bitClass, binStr[i]));
+        const octetBox = createEl("span", "bit-octet");
+        for (let b = 0; b < 8; b++) {
+          const i = oct * 8 + b;
+          const isNet = i < res.prefix;
+          let bitClass = isNet ? "bit bit-net" : "bit bit-host";
+          if (res.prefix > 0 && res.prefix < 32 && i === res.prefix - 1 && b !== 7) {
+            bitClass += " bit-boundary";
+          }
+          octetBox.appendChild(createEl("span", bitClass, binStr[i]));
+        }
+        track.appendChild(octetBox);
       }
+
+      bitsCell.appendChild(track);
       rowEl.appendChild(bitsCell);
       rowEl.appendChild(createEl("div", "bin-dec", row.dec));
       binaryView.appendChild(rowEl);
@@ -467,6 +523,10 @@
       splitPrefixSelect.appendChild(opt);
       splitPrefixSelect.disabled = true;
       subnetMeta.textContent = "Um bloco /32 possui apenas 1 endereço e não pode ser subdividido.";
+      if (subnetCountBadge) {
+        subnetCountBadge.hidden = true;
+        subnetCountBadge.textContent = "";
+      }
       subnetCapNote.hidden = true;
       subnetTableWrap.hidden = true;
       clearChildren(subnetTbody);
@@ -502,6 +562,12 @@
     const usablePerSubnet = newPrefix === 32 ? 1 : (newPrefix === 31 ? 2 : blockSize - 2);
     const displayCount = Math.min(totalSubnets, MAX_SUBNET_ROWS);
 
+    if (subnetCountBadge) {
+      subnetCountBadge.textContent =
+        formatIntPt(displayCount) + " / " + formatIntPt(totalSubnets) + " exibidas";
+      subnetCountBadge.hidden = false;
+    }
+
     subnetMeta.textContent =
       res.cidr + " dividido em /" + newPrefix + ": " +
       formatIntPt(totalSubnets) + (totalSubnets === 1 ? " sub-rede" : " sub-redes") +
@@ -531,8 +597,8 @@
       }
 
       const tr = document.createElement("tr");
-      tr.appendChild(createEl("td", "mono", String(i + 1)));
-      tr.appendChild(createEl("td", "mono", intToIp(subNetInt) + "/" + newPrefix));
+      tr.appendChild(createEl("td", "mono idx-col", String(i + 1)));
+      tr.appendChild(createEl("td", "mono cidr-cell", intToIp(subNetInt) + "/" + newPrefix));
       tr.appendChild(createEl("td", "mono", intToIp(firstHost)));
       tr.appendChild(createEl("td", "mono", intToIp(lastHost)));
       tr.appendChild(createEl("td", "mono", intToIp(subBcastInt)));
@@ -540,6 +606,14 @@
       fragment.appendChild(tr);
     }
     subnetTbody.appendChild(fragment);
+  }
+
+  function updateActiveExampleChip() {
+    const raw = ipInput.value.trim();
+    document.querySelectorAll(".link-chip[data-example]").forEach(function (btn) {
+      const example = btn.getAttribute("data-example");
+      btn.classList.toggle("is-active", raw === example || (currentResult && currentResult.cidr === example));
+    });
   }
 
   function runCalculation(syncSelect) {
@@ -550,6 +624,7 @@
       calcError.hidden = false;
       calcResults.hidden = true;
       currentResult = null;
+      updateActiveExampleChip();
       return;
     }
 
@@ -566,6 +641,7 @@
     renderSummary(currentResult);
     renderBinary(currentResult);
     populateSplitOptions(currentResult.prefix, prevSplit);
+    updateActiveExampleChip();
   }
 
   calcForm.addEventListener("submit", function (event) {
@@ -623,6 +699,7 @@
   const metaWindowInput = document.getElementById("meta-window");
   const metaOwnerInput = document.getElementById("meta-owner");
   const metaNotesInput = document.getElementById("meta-notes");
+  const progressBlock = document.getElementById("progress-block");
   const progressText = document.getElementById("progress-text");
   const progressFill = document.getElementById("progress-fill");
   const checklistGroups = document.getElementById("checklist-groups");
@@ -742,6 +819,9 @@
     const pct = total === 0 ? 0 : Math.round((done / total) * 100);
     progressText.textContent = done + " / " + total + " (" + pct + "%)";
     progressFill.style.width = pct + "%";
+    if (progressBlock) {
+      progressBlock.classList.toggle("is-complete", total > 0 && done === total);
+    }
   }
 
   function renderChecklist() {
@@ -756,6 +836,7 @@
       }).length;
 
       const groupEl = createEl("div", "phase-group");
+      groupEl.setAttribute("data-phase", phaseKey);
       const headerEl = createEl("div", "phase-header");
       headerEl.appendChild(createEl("h3", "phase-title", PHASE_LABELS[phaseKey]));
       headerEl.appendChild(createEl("span", "phase-count mono", doneInPhase + "/" + items.length));
