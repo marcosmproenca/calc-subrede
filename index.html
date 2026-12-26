@@ -11,44 +11,95 @@
   <div class="app-shell">
     <header class="site-header">
       <div class="brand">
-        <h1 class="site-title">calc-subrede</h1>
-        <p class="site-subtitle">Cálculo IPv4 / CIDR e checklist de manutenção</p>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="14" y1="8.5" x2="7.5" y2="19.5"></line>
+            <line x1="14" y1="8.5" x2="20.5" y2="19.5"></line>
+            <line x1="9.5" y1="21" x2="18.5" y2="21"></line>
+            <circle cx="14" cy="6.5" r="2.75" fill="currentColor" stroke="none"></circle>
+            <circle cx="6.5" cy="21" r="2.5"></circle>
+            <circle cx="21.5" cy="21" r="2.5"></circle>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="site-title">calc-subrede</h1>
+            <span class="brand-tag mono">IPv4 / CIDR</span>
+          </div>
+          <p class="site-subtitle">Cálculo de sub-redes, representação binária e checklist de manutenção</p>
+        </div>
       </div>
+
       <div class="header-actions">
-        <button type="button" id="theme-toggle" class="btn btn-subtle" aria-pressed="false">Tema escuro</button>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false" aria-label="Alternar tema claro ou escuro">
+          <svg class="theme-icon icon-moon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 11.4A7 7 0 0 1 8.6 3a7.2 7.2 0 1 0 8.4 8.4Z"></path>
+          </svg>
+          <svg class="theme-icon icon-sun" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.4"></circle>
+            <line x1="10" y1="2.2" x2="10" y2="4.1"></line>
+            <line x1="10" y1="15.9" x2="10" y2="17.8"></line>
+            <line x1="2.2" y1="10" x2="4.1" y2="10"></line>
+            <line x1="15.9" y1="10" x2="17.8" y2="10"></line>
+            <line x1="4.5" y1="4.5" x2="5.8" y2="5.8"></line>
+            <line x1="14.2" y1="14.2" x2="15.5" y2="15.5"></line>
+            <line x1="15.5" y1="4.5" x2="14.2" y2="5.8"></line>
+            <line x1="5.8" y1="14.2" x2="4.5" y2="15.5"></line>
+          </svg>
+          <span id="theme-toggle-label">Tema escuro</span>
+        </button>
       </div>
     </header>
 
-    <nav class="tabs" role="tablist" aria-label="Ferramentas">
-      <button
-        type="button"
-        id="tab-btn-calc"
-        class="tab-btn is-active"
-        role="tab"
-        aria-selected="true"
-        aria-controls="panel-calc"
-      >Calculadora IPv4 / CIDR</button>
-      <button
-        type="button"
-        id="tab-btn-checklist"
-        class="tab-btn"
-        role="tab"
-        aria-selected="false"
-        aria-controls="panel-checklist"
-      >Checklist de Manutenção</button>
-    </nav>
+    <div class="tabs-bar">
+      <nav class="tabs" role="tablist" aria-label="Ferramentas">
+        <button
+          type="button"
+          id="tab-btn-calc"
+          class="tab-btn is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-calc"
+        >
+          <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="13" height="13" rx="2"></rect>
+            <line x1="5.5" y1="6.2" x2="12.5" y2="6.2"></line>
+            <line x1="6.2" y1="10" x2="6.2" y2="10.01"></line>
+            <line x1="9" y1="10" x2="9" y2="10.01"></line>
+            <line x1="11.8" y1="10" x2="11.8" y2="10.01"></line>
+            <line x1="6.2" y1="12.8" x2="6.2" y2="12.81"></line>
+            <line x1="9" y1="12.8" x2="11.8" y2="12.8"></line>
+          </svg>
+          <span>Calculadora IPv4</span>
+        </button>
+        <button
+          type="button"
+          id="tab-btn-checklist"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-checklist"
+        >
+          <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="13" height="13" rx="2"></rect>
+            <path d="m5.8 9.2 2.1 2.1 4.3-4.6"></path>
+          </svg>
+          <span>Checklist de Manutenção</span>
+        </button>
+      </nav>
+    </div>
 
     <main>
       <!-- Aba 1: Calculadora IPv4 / CIDR -->
       <section id="panel-calc" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-calc">
-        <div class="card">
+        <div class="card card-elevated input-card">
           <form id="calc-form" class="calc-form" novalidate>
             <div class="field field-grow">
               <label for="ip-input">Endereço IPv4 ou notação CIDR</label>
               <input
                 type="text"
                 id="ip-input"
-                class="input mono"
+                class="input input-hero mono"
                 value="192.168.10.14/24"
                 placeholder="Ex.: 192.168.10.14/24"
                 autocomplete="off"
@@ -57,15 +108,15 @@
             </div>
             <div class="field field-prefix">
               <label for="prefix-select">Prefixo</label>
-              <select id="prefix-select" class="input mono" aria-label="Prefixo CIDR"></select>
+              <select id="prefix-select" class="input input-hero mono" aria-label="Prefixo CIDR"></select>
             </div>
             <div class="field field-submit">
-              <button type="submit" class="btn btn-primary">Calcular</button>
+              <button type="submit" class="btn btn-primary btn-hero">Calcular</button>
             </div>
           </form>
 
           <div class="examples-row" aria-label="Exemplos rápidos">
-            <span class="examples-label">Exemplos:</span>
+            <span class="examples-label">Exemplos rápidos</span>
             <button type="button" class="link-chip mono" data-example="192.168.10.14/24">192.168.10.14/24</button>
             <button type="button" class="link-chip mono" data-example="10.20.0.0/16">10.20.0.0/16</button>
             <button type="button" class="link-chip mono" data-example="172.16.4.1/31">172.16.4.1/31</button>
@@ -86,17 +137,27 @@
               </div>
               <div class="card-actions">
                 <span id="copy-summary-status" class="inline-status" aria-live="polite"></span>
-                <button type="button" id="copy-summary-btn" class="btn btn-subtle">Copiar resumo</button>
+                <button type="button" id="copy-summary-btn" class="btn btn-subtle">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect>
+                    <path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8a1.3 1.3 0 0 0-1.3 1.3v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"></path>
+                  </svg>
+                  <span>Copiar resumo</span>
+                </button>
               </div>
             </div>
 
+            <div id="kpi-grid" class="kpi-grid" aria-label="Indicadores principais do bloco"></div>
             <dl class="kv-grid" id="summary-grid"></dl>
             <p id="rfc-note" class="note-box" hidden></p>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <h2 class="section-title">Representação binária</h2>
+              <div>
+                <h2 class="section-title">Representação binária</h2>
+                <p class="section-meta">Alinhamento de 32 bits por octeto com separação da fronteira CIDR</p>
+              </div>
               <div class="bit-legend" aria-hidden="true">
                 <span class="legend-item"><span class="legend-swatch is-net"></span>Bits de rede</span>
                 <span class="legend-item"><span class="legend-swatch is-host"></span>Bits de host</span>
@@ -110,21 +171,24 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="section-title">Divisor de sub-redes</h2>
+                <div class="title-with-badge">
+                  <h2 class="section-title">Divisor de sub-redes</h2>
+                  <span id="subnet-count-badge" class="count-badge mono" hidden></span>
+                </div>
                 <p id="subnet-meta" class="section-meta">Divida o bloco atual em sub-redes menores</p>
               </div>
               <div class="split-controls">
-                <label for="split-prefix-select" class="inline-label">Novo prefixo:</label>
+                <label for="split-prefix-select" class="inline-label">Novo prefixo</label>
                 <select id="split-prefix-select" class="input mono input-compact"></select>
               </div>
             </div>
 
             <p id="subnet-cap-note" class="note-box" hidden></p>
-            <div id="subnet-table-wrap" class="table-scroll">
+            <div id="subnet-table-wrap" class="table-scroll table-frame">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th scope="col">#</th>
+                    <th scope="col" class="idx-col">#</th>
                     <th scope="col">Sub-rede (CIDR)</th>
                     <th scope="col">Primeiro host</th>
                     <th scope="col">Último host</th>
@@ -141,7 +205,7 @@
 
       <!-- Aba 2: Checklist de Manutenção -->
       <section id="panel-checklist" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-checklist" hidden>
-        <div class="card print-card">
+        <div class="card card-elevated print-card">
           <div class="card-header no-print">
             <div>
               <h2 class="section-title">Checklist de Manutenção</h2>
@@ -156,8 +220,9 @@
           </div>
 
           <div class="print-only print-doc-header">
-            <h2 class="print-doc-title">Relatório de Checklist de Manutenção</h2>
-            <p class="print-doc-sub">Gerado por calc-subrede</p>
+            <div class="print-doc-meta-top">calc-subrede · Relatório Operacional</div>
+            <h2 class="print-doc-title">Checklist de Manutenção</h2>
+            <p class="print-doc-sub">Registro de verificação técnica, evidências e plano de reversão</p>
           </div>
 
           <div class="meta-grid">
@@ -183,10 +248,10 @@
             </div>
           </div>
 
-          <div class="progress-block">
+          <div id="progress-block" class="progress-block">
             <div class="progress-row">
               <span class="progress-label">Progresso da verificação</span>
-              <span id="progress-text" class="progress-value mono">0 / 0 (0%)</span>
+              <span id="progress-text" class="progress-pill mono">0 / 0 (0%)</span>
             </div>
             <div class="progress-track" aria-hidden="true">
               <div id="progress-fill" class="progress-fill"></div>
@@ -233,7 +298,7 @@
     </main>
 
     <footer class="site-footer no-print">
-      <p>calc-subrede · Ferramenta local para IPv4/CIDR e checklists operacionais · Execução integral no navegador</p>
+      <p>calc-subrede · Ferramenta estática para IPv4/CIDR e checklists operacionais · Execução integral no navegador</p>
     </footer>
   </div>
 
