@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>calc-subrede — Calculadora IPv4 e Checklist de Manutenção</title>
+  <meta name="description" content="Utilitário estático em português para cálculo de sub-redes IPv4/CIDR, divisão de blocos e checklist de manutenção de redes e servidores.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="brand">
+        <h1 class="site-title">calc-subrede</h1>
+        <p class="site-subtitle">Cálculo IPv4 / CIDR e checklist de manutenção</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="btn btn-subtle" aria-pressed="false">Tema escuro</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Ferramentas">
+      <button
+        type="button"
+        id="tab-btn-calc"
+        class="tab-btn is-active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-calc"
+      >Calculadora IPv4 / CIDR</button>
+      <button
+        type="button"
+        id="tab-btn-checklist"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-checklist"
+      >Checklist de Manutenção</button>
+    </nav>
+
+    <main>
+      <!-- Aba 1: Calculadora IPv4 / CIDR -->
+      <section id="panel-calc" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-calc">
+        <div class="card">
+          <form id="calc-form" class="calc-form" novalidate>
+            <div class="field field-grow">
+              <label for="ip-input">Endereço IPv4 ou notação CIDR</label>
+              <input
+                type="text"
+                id="ip-input"
+                class="input mono"
+                value="192.168.10.14/24"
+                placeholder="Ex.: 192.168.10.14/24"
+                autocomplete="off"
+                spellcheck="false"
+              >
+            </div>
+            <div class="field field-prefix">
+              <label for="prefix-select">Prefixo</label>
+              <select id="prefix-select" class="input mono" aria-label="Prefixo CIDR"></select>
+            </div>
+            <div class="field field-submit">
+              <button type="submit" class="btn btn-primary">Calcular</button>
+            </div>
+          </form>
+
+          <div class="examples-row" aria-label="Exemplos rápidos">
+            <span class="examples-label">Exemplos:</span>
+            <button type="button" class="link-chip mono" data-example="192.168.10.14/24">192.168.10.14/24</button>
+            <button type="button" class="link-chip mono" data-example="10.20.0.0/16">10.20.0.0/16</button>
+            <button type="button" class="link-chip mono" data-example="172.16.4.1/31">172.16.4.1/31</button>
+            <button type="button" class="link-chip mono" data-example="203.0.113.5/28">203.0.113.5/28</button>
+            <button type="button" class="link-chip mono" data-example="100.64.10.1/32">100.64.10.1/32</button>
+            <button type="button" class="link-chip mono" data-example="0.0.0.0/0">0.0.0.0/0</button>
+          </div>
+
+          <p id="calc-error" class="feedback feedback-error" role="alert" hidden></p>
+        </div>
+
+        <div id="calc-results" class="results-stack">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Resumo do bloco</h2>
+                <p id="result-cidr-heading" class="section-meta mono">192.168.10.0/24</p>
+              </div>
+              <div class="card-actions">
+                <span id="copy-summary-status" class="inline-status" aria-live="polite"></span>
+                <button type="button" id="copy-summary-btn" class="btn btn-subtle">Copiar resumo</button>
+              </div>
+            </div>
+
+            <dl class="kv-grid" id="summary-grid"></dl>
+            <p id="rfc-note" class="note-box" hidden></p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="section-title">Representação binária</h2>
+              <div class="bit-legend" aria-hidden="true">
+                <span class="legend-item"><span class="legend-swatch is-net"></span>Bits de rede</span>
+                <span class="legend-item"><span class="legend-swatch is-host"></span>Bits de host</span>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <div id="binary-view" class="binary-grid" aria-label="Representação binária alinhada"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Divisor de sub-redes</h2>
+                <p id="subnet-meta" class="section-meta">Divida o bloco atual em sub-redes menores</p>
+              </div>
+              <div class="split-controls">
+                <label for="split-prefix-select" class="inline-label">Novo prefixo:</label>
+                <select id="split-prefix-select" class="input mono input-compact"></select>
+              </div>
+            </div>
+
+            <p id="subnet-cap-note" class="note-box" hidden></p>
+            <div id="subnet-table-wrap" class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Sub-rede (CIDR)</th>
+                    <th scope="col">Primeiro host</th>
+                    <th scope="col">Último host</th>
+                    <th scope="col">Broadcast</th>
+                    <th scope="col" class="num-col">Hosts úteis</th>
+                  </tr>
+                </thead>
+                <tbody id="subnet-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba 2: Checklist de Manutenção -->
+      <section id="panel-checklist" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-checklist" hidden>
+        <div class="card print-card">
+          <div class="card-header no-print">
+            <div>
+              <h2 class="section-title">Checklist de Manutenção</h2>
+              <p class="section-meta">Estado salvo localmente neste navegador</p>
+            </div>
+            <div class="card-actions">
+              <span id="checklist-status" class="inline-status" aria-live="polite"></span>
+              <button type="button" id="copy-md-btn" class="btn btn-subtle">Copiar Markdown</button>
+              <button type="button" id="download-md-btn" class="btn btn-subtle">Baixar .md</button>
+              <button type="button" id="print-btn" class="btn btn-primary">Imprimir / PDF</button>
+            </div>
+          </div>
+
+          <div class="print-only print-doc-header">
+            <h2 class="print-doc-title">Relatório de Checklist de Manutenção</h2>
+            <p class="print-doc-sub">Gerado por calc-subrede</p>
+          </div>
+
+          <div class="meta-grid">
+            <div class="field field-span-2">
+              <label for="meta-title">Título da atividade</label>
+              <input type="text" id="meta-title" class="input" placeholder="Ex.: Atualização de firmware — switch de acesso">
+            </div>
+            <div class="field">
+              <label for="meta-host">Host / Equipamento</label>
+              <input type="text" id="meta-host" class="input mono" placeholder="Ex.: sw-acesso-02.rede.local">
+            </div>
+            <div class="field">
+              <label for="meta-date">Data</label>
+              <input type="date" id="meta-date" class="input mono">
+            </div>
+            <div class="field">
+              <label for="meta-window">Janela / Horário</label>
+              <input type="text" id="meta-window" class="input mono" placeholder="Ex.: 22:00 - 23:30">
+            </div>
+            <div class="field">
+              <label for="meta-owner">Responsável</label>
+              <input type="text" id="meta-owner" class="input" placeholder="Nome ou equipe">
+            </div>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-row">
+              <span class="progress-label">Progresso da verificação</span>
+              <span id="progress-text" class="progress-value mono">0 / 0 (0%)</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="checklist-groups" class="checklist-groups"></div>
+
+          <form id="add-item-form" class="add-item-form no-print" novalidate>
+            <div class="field field-grow">
+              <label for="new-item-text">Novo item</label>
+              <input type="text" id="new-item-text" class="input" placeholder="Descreva a verificação adicional">
+            </div>
+            <div class="field field-phase">
+              <label for="new-item-phase">Etapa</label>
+              <select id="new-item-phase" class="input">
+                <option value="pre">Pré-manutenção</option>
+                <option value="exec">Execução</option>
+                <option value="post">Pós-manutenção</option>
+              </select>
+            </div>
+            <div class="field field-submit">
+              <button type="submit" class="btn btn-subtle">Adicionar item</button>
+            </div>
+          </form>
+
+          <div class="notes-block">
+            <label for="meta-notes">Observações, evidências e rollback</label>
+            <textarea id="meta-notes" class="input textarea" rows="4" placeholder="Registre comandos executados, chamados relacionados, resultado dos testes ou detalhes de reversão."></textarea>
+          </div>
+
+          <div class="checklist-footer no-print">
+            <div id="reset-controls" class="reset-controls">
+              <button type="button" id="reset-checklist-btn" class="btn btn-danger-ghost">Restaurar padrão</button>
+              <div id="reset-confirm-group" class="reset-confirm-group" hidden>
+                <span class="reset-prompt">Descartar alterações e restaurar itens padrão?</span>
+                <button type="button" id="reset-confirm-btn" class="btn btn-danger">Confirmar</button>
+                <button type="button" id="reset-cancel-btn" class="btn btn-subtle">Cancelar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer no-print">
+      <p>calc-subrede · Ferramenta local para IPv4/CIDR e checklists operacionais · Execução integral no navegador</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
